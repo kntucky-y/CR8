@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import Navbar from '../components/Navbar'
 import ProductModal from '../components/ProductModal'
 import api from '../services/api'
+import { assetUrl } from '../services/assets'
 
 const Shop = () => {
   const [products, setProducts] = useState<Product[]>([])
@@ -215,7 +216,7 @@ const Shop = () => {
                     }}
                   >
                     <img
-                      src={`https://cr8.dcism.org/${product.image}`}
+                      src={assetUrl(product.image)}
                       alt={product.product_name}
                       className="w-full h-full object-cover"
                       onError={(e) => { (e.target as HTMLImageElement).src = '/img/avatar-placeholder.png'; }}

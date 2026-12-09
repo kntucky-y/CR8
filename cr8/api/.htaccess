@@ -1,6 +1,10 @@
 RewriteEngine On
 RewriteBase /api/
 
+<Files "config.php">
+    Require all denied
+</Files>
+
 # Allow direct .php file access with query parameters to pass through
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

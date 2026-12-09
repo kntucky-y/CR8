@@ -7,7 +7,6 @@ require_once 'config.php';
 // Add CORS headers for React app
 header('Content-Type: application/json');
 header('Access-Control-Allow-Credentials: true');
-header('Access-Control-Allow-Origin: https://cr8.dcism.org');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 
@@ -227,25 +226,27 @@ switch ($action) {
         try {
             $mail->SMTPDebug = 0; // Set to 2 for debugging
             $mail->isSMTP();
-            $mail->Host       = 'smtp.gmail.com';
+            $mail->Host       = getenv('CR8_SMTP_HOST') ?: 'smtp.gmail.com';
             $mail->SMTPAuth   = true;
-            $mail->Username   = ''; //Removed for security purposes
-            $mail->Password   = ''; //Removed for security purposes
+            $mail->Username   = getenv('CR8_SMTP_USERNAME') ?: '';
+            $mail->Password   = getenv('CR8_SMTP_PASSWORD') ?: '';
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $mail->Port       = 587;
-            $mail->SMTPOptions = array(
-                'ssl' => array(
-                    'verify_peer' => false,
-                    'verify_peer_name' => false,
-                    'allow_self_signed' => true
-                )
-            );
 
-            $mail->setFrom('ladykgutz@gmail.com', 'CR8 Cebu');
+            $fromAddress = getenv('CR8_SMTP_FROM') ?: '';
+            if ($mail->Username === '' || $mail->Password === '' || $fromAddress === '') {
+                throw new Exception('SMTP configuration is missing');
+            }
+
+            $mail->setFrom($fromAddress, getenv('CR8_SMTP_FROM_NAME') ?: 'CR8');
             $mail->addAddress($email);
             $mail->isHTML(true);
             $mail->Subject = 'Password Reset Request for CR8 Shop';
-            $reset_link = "https://cr8.dcism.org/#/reset-password?token=" . $resetToken;
+            $appUrl = rtrim(getenv('CR8_APP_URL') ?: '', '/');
+            if ($appUrl === '') {
+                throw new Exception('CR8_APP_URL is not configured');
+            }
+            $reset_link = $appUrl . '/#/reset-password?token=' . rawurlencode($resetToken);
             $mail->Body = "Hello,<br><br>Please click the link below to reset your password. This link will expire in 24 hours.<br><br><a href='{$reset_link}' style='display: inline-block; padding: 12px 24px; background-color: #7c3aed; color: white; text-decoration: none; border-radius: 8px; font-weight: bold;'>Reset Your Password</a><br><br>Or copy this link: {$reset_link}<br><br>If you did not request this, please ignore this email.<br><br>Thank you,<br>CR8 Team";
 
             if (!$mail->send()) {

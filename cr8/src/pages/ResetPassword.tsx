@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
 import Navbar from '../components/Navbar';
-
-const API_URL = 'https://cr8.dcism.org/api';
+import api from '../services/api';
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams();
@@ -27,7 +25,7 @@ export default function ResetPassword() {
     }
 
     // Verify token
-    axios.post(`${API_URL}/auth.php?action=verify-reset-token`, { token })
+    api.post('/auth.php?action=verify-reset-token', { token })
       .then(() => {
         setTokenValid(true);
         setVerifying(false);
@@ -56,7 +54,7 @@ export default function ResetPassword() {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API_URL}/auth.php?action=reset-password`, {
+      const response = await api.post('/auth.php?action=reset-password', {
         token,
         password
       });

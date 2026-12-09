@@ -1,7 +1,6 @@
 <?php
 require_once 'config.php';
 
-header('Access-Control-Allow-Origin: https://cr8.dcism.org');
 header('Access-Control-Allow-Credentials: true');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
@@ -247,7 +246,7 @@ switch ($action) {
                     'product_id' => (int)$item['product_id'],
                     'product_name' => $item['product_name'],
                     'image' => $image_path,
-                    'image_url' => 'https://cr8.dcism.org/' . $image_path,
+                    'image_url' => '/' . ltrim($image_path, '/'),
                     'quantity' => $item['quantity'],
                     'price' => $item['price'],
                     'variant_name' => $item['variant_name'] ?? null,

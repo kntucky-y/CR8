@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
 import Navbar from '../components/Navbar'
 import Receipt from '../components/Receipt'
+import { assetUrl } from '../services/assets'
 
 interface Location {
   code: string
@@ -193,7 +194,7 @@ const Checkout = () => {
         formDataToSend.append('proof', proofFile)
       }
 
-      const response = await fetch('https://cr8.dcism.org/api/orders.php?action=create', {
+      const response = await fetch('/api/orders.php?action=create', {
         method: 'POST',
         credentials: 'include',
         body: formDataToSend
@@ -273,7 +274,7 @@ const Checkout = () => {
                   {cart.map(item => (
                     <div key={item.id} className="flex gap-3 items-center bg-white p-3 rounded-lg">
                       <img 
-                        src={`https://cr8.dcism.org/${item.image || item.image_url}`} 
+                        src={assetUrl(item.image || item.image_url)}
                         alt={item.product_name} 
                         className="w-16 h-16 object-cover rounded"
                         onError={(e) => { (e.target as HTMLImageElement).src = '/img/avatar-placeholder.png'; }}
@@ -478,7 +479,7 @@ const Checkout = () => {
                     <div className="border-t pt-4 space-y-4">
                       <h3 className="font-lilita text-dark-purple text-lg">Complete Payment</h3>
                       <img 
-                        src={`https://cr8.dcism.org/cr8images/qrs/${formData.paymentMethod}.jpg`}
+                        src={assetUrl(`cr8images/qrs/${formData.paymentMethod}.jpg`)}
                         alt="QR Code"
                         className="w-48 h-48 mx-auto border-4 border-white rounded-lg shadow-md"
                       />

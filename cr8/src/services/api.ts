@@ -1,17 +1,7 @@
 import axios from 'axios';
 
-// Determine the API base URL based on environment
-const getBaseURL = () => {
-  // Check if we're in production (on the school subdomain)
-  if (window.location.hostname === 'cr8.dcism.org') {
-    return 'https://cr8.dcism.org/api';
-  }
-  // In development, use relative path with Vite proxy
-  return '/api';
-};
-
 const api = axios.create({
-  baseURL: getBaseURL(),
+  baseURL: '/api',
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',

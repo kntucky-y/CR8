@@ -1,4 +1,5 @@
 import { useCart } from '../context/CartContext'
+import { assetUrl } from '../services/assets'
 
 interface WishlistSidebarProps {
   isOpen: boolean
@@ -47,7 +48,7 @@ const WishlistSidebar = ({ isOpen, onClose }: WishlistSidebarProps) => {
                 {wishlist.map(item => (
                   <div key={item.id} className="bg-gray-50 rounded-lg p-3 flex gap-3">
                     <img
-                      src={`https://cr8.dcism.org/${item.image || item.image_url}`}
+                      src={assetUrl(item.image || item.image_url)}
                       alt={item.product_name}
                       className="w-20 h-20 object-cover rounded"
                       onError={(e) => { (e.target as HTMLImageElement).src = '/img/avatar-placeholder.png' }}

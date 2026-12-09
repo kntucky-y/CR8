@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { Product, ProductVariant } from '../types'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
+import { assetUrl } from '../services/assets'
 
 interface ProductModalProps {
   product: Product | null
@@ -23,7 +24,7 @@ const ProductModal = ({ product, isOpen, onClose }: ProductModalProps) => {
     if (product) {
       const defaultVariant = product.variants && product.variants.length > 0 ? product.variants[0] : null
       setSelectedVariant(defaultVariant)
-      setSelectedImage(defaultVariant ? `https://cr8.dcism.org/${defaultVariant.image}` : `https://cr8.dcism.org/${product.image}`)
+      setSelectedImage(assetUrl(defaultVariant ? defaultVariant.image : product.image))
       setQuantity(1)
     }
   }, [product])
@@ -64,7 +65,7 @@ const ProductModal = ({ product, isOpen, onClose }: ProductModalProps) => {
   const handleVariantSelect = (variant: ProductVariant) => {
     setSelectedVariant(variant)
     const variantImage = variant.image || product.image
-    setSelectedImage(`https://cr8.dcism.org/${variantImage}`)
+    setSelectedImage(assetUrl(variantImage))
     setQuantity(1)
   }
 
@@ -133,7 +134,7 @@ const ProductModal = ({ product, isOpen, onClose }: ProductModalProps) => {
                         title={variant.name}
                       >
                         <img
-                          src={`https://cr8.dcism.org/${variant.image || product.image}`}
+                          src={assetUrl(variant.image || product.image)}
                           alt={variant.name}
                           className="w-16 h-16 object-cover rounded-sm"
                           onError={(e) => { (e.target as HTMLImageElement).src = '/img/avatar-placeholder.png'; }}

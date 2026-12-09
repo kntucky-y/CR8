@@ -1,15 +1,14 @@
 <?php
-// Handle CORS for development and production
-$allowed_origins = [
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'https://cr8.dcism.org',
-    'https://cr8admin.dcism.org'
-];
+// Cross-origin access is opt-in; same-origin deployments do not need CORS.
+$allowed_origins = array_filter(array_map(
+    'trim',
+    explode(',', getenv('CR8_ALLOWED_ORIGINS') ?: '')
+));
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 
-if (in_array($origin, $allowed_origins)) {
+if ($origin !== '' && in_array($origin, $allowed_origins, true)) {
     header('Access-Control-Allow-Origin: ' . $origin);
+    header('Vary: Origin');
 }
 
 header('Content-Type: application/json');
@@ -22,14 +21,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-// Database configuration - Same as cr8admin
-define('DB_HOST', 'localhost');
-define('DB_USER', 's24102191_cr8db');
-define('DB_PASS', 'cr8db!!!');
-define('DB_NAME', 's24102191_cr8db');
-
 function getDbConnection() {
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+    $credentials = [
+        getenv('CR8_DB_HOST'),
+        getenv('CR8_DB_USER'),
+        getenv('CR8_DB_PASSWORD'),
+        getenv('CR8_DB_NAME')
+    ];
+
+    if (in_array(false, $credentials, true) || in_array('', $credentials, true)) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Database configuration is missing']);
+        exit();
+    }
+
+    $conn = new mysqli(...$credentials);
     if ($conn->connect_error) {
         http_response_code(500);
         echo json_encode(['error' => 'Database connection failed']);
