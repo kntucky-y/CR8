@@ -15,7 +15,7 @@ Upload the **contents** of `dist/` to the subdomain's document root. Do not uplo
 
 ## Server requirements
 
-- Apache 2.4 with `mod_rewrite` and permission to use the included `.htaccess` files.
+- Apache 2.4 with `mod_rewrite` and at least `AllowOverride FileInfo`, so the included `.htaccess` files load. Keep those files to `FileInfo` directives: on a host that disallows others, a line such as `Options -Indexes` makes every URL return a 500.
 - PHP with the `mysqli` extension and support for PHP environment variables.
 - MySQL with the CR8 database and tables.
 - HTTPS enabled for the subdomain.
