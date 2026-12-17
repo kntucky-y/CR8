@@ -21,15 +21,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
+// Settings come from the server environment or, on hosts that cannot set it, from config.local.php.
+// That file holds passwords, so git ignores it. See config.local.example.php.
+function configValue($name) {
+    static $local = null;
+    if ($local === null) {
+        $file = __DIR__ . '/config.local.php';
+        $local = is_file($file) ? require $file : [];
+    }
+
+    $value = getenv($name);
+    return $value === false || $value === '' ? ($local[$name] ?? '') : $value;
+}
+
 function getDbConnection() {
     $credentials = [
-        getenv('CR8_DB_HOST'),
-        getenv('CR8_DB_USER'),
-        getenv('CR8_DB_PASSWORD'),
-        getenv('CR8_DB_NAME')
+        configValue('CR8_DB_HOST'),
+        configValue('CR8_DB_USER'),
+        configValue('CR8_DB_PASSWORD'),
+        configValue('CR8_DB_NAME')
     ];
 
-    if (in_array(false, $credentials, true) || in_array('', $credentials, true)) {
+    if (in_array('', $credentials, true)) {
         http_response_code(500);
         echo json_encode(['error' => 'Database configuration is missing']);
         exit();

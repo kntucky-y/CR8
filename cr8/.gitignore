@@ -27,6 +27,7 @@ dist-ssr
 .env
 .env.local
 .env.production
+api/config.local.php
 
 # Build
 build/

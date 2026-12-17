@@ -1,3 +1,4 @@
 .env*
 !.env.example
+api/config.local.php
 node_modules/

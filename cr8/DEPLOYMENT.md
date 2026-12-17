@@ -37,7 +37,7 @@ Configure these environment variables for the PHP runtime:
 | `CR8_SMTP_HOST` | No | SMTP host; defaults to `smtp.gmail.com` |
 | `CR8_SMTP_FROM_NAME` | No | Sender display name; defaults to `CR8` |
 
-Set environment variables in the school server's Apache/PHP-FPM configuration or hosting control panel, not in committed files. If using a separate admin website, add its exact HTTPS origin to `CR8_ALLOWED_ORIGINS`.
+Set environment variables in the school server's Apache/PHP-FPM configuration or hosting control panel, not in committed files. If the host offers neither, copy `api/config.local.example.php` to `api/config.local.php`, fill in the values and upload it to `api/`. Git ignores that file. Environment variables take priority over it. If using a separate admin website, add its exact HTTPS origin to `CR8_ALLOWED_ORIGINS`.
 
 ## Subdomain setup
 
