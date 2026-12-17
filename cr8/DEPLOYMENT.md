@@ -15,7 +15,7 @@ Upload the **contents** of `dist/` to the subdomain's document root. Do not uplo
 
 ## Server requirements
 
-- Apache 2.4 with `mod_rewrite` and permission to use the included `.htaccess` files.
+- Apache 2.4 with `mod_rewrite` allowed in `.htaccess`. Keep the included `.htaccess` files to rewrite rules: with compression and cache header blocks in the root file, the dcism.org server returned a 500 for every URL.
 - PHP with the `mysqli` extension and support for PHP environment variables.
 - MySQL with the CR8 database and tables.
 - HTTPS enabled for the subdomain.
