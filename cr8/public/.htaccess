@@ -1,5 +1,5 @@
-Options -Indexes
-
+# Use only FileInfo directives here (mod_rewrite, mod_headers, ...). If the host does not allow
+# `Options`, `Require` or `Expires*` in .htaccess, one such line turns every request into a 500.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -7,6 +7,14 @@ Options -Indexes
   # Keep project source, dependencies, and deployment secrets out of the web root.
   RewriteRule ^(?:vendor|src|scripts)(?:/|$) - [F,L,NC]
   RewriteRule ^(?:composer(?:\.phar|\.lock|\.json)?|package(?:-lock)?\.json|\.env(?:\..*)?)$ - [F,L,NC]
+
+  # Block dotfiles, except .well-known (used for HTTPS certificate checks).
+  RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F,L]
+
+  # Block directory listings.
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html !-f
+  RewriteRule . - [F,L]
   
   # Don't rewrite files or directories
   RewriteCond %{REQUEST_FILENAME} !-f
@@ -24,10 +32,6 @@ Options -Indexes
   # Rewrite everything else to index.html for React Router
   RewriteRule ^ index.html [L]
 </IfModule>
-
-<FilesMatch "^\.">
-  Require all denied
-</FilesMatch>
 
 # Enable GZIP compression
 <IfModule mod_deflate.c>

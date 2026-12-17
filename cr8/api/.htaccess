@@ -1,9 +1,9 @@
 RewriteEngine On
 RewriteBase /api/
 
-<Files "config.php">
-    Require all denied
-</Files>
+# Block the config file, dotfiles and the directory listing. The root rewrite rules do not
+# apply in this folder. Avoid `Require` here for the reason given in the root .htaccess.
+RewriteRule ^(?:config\.php$|\.|$) - [F,L]
 
 # Allow direct .php file access with query parameters to pass through
 RewriteCond %{REQUEST_FILENAME} !-f
