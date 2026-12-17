@@ -450,7 +450,7 @@ if ($method === 'POST') {
             mkdir($upload_dir, 0777, true);
         }
         
-        $new_filename = 'refund_' . $order_id . '_' . time() . '.' . $file_extension;
+        $new_filename = 'refund_' . $order_id . '_' . bin2hex(random_bytes(8)) . '.' . $file_extension;
         $upload_path = $upload_dir . $new_filename;
         
         if (move_uploaded_file($file['tmp_name'], $upload_path)) {
