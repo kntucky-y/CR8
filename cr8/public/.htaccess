@@ -1,5 +1,5 @@
-# Use only FileInfo directives here (mod_rewrite, mod_headers, ...). If the host does not allow
-# `Options`, `Require` or `Expires*` in .htaccess, one such line turns every request into a 500.
+# Keep this file to mod_rewrite rules. If the host does not allow another directive in
+# .htaccess, that one line turns every request into a 500.
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
@@ -31,19 +31,4 @@
   
   # Rewrite everything else to index.html for React Router
   RewriteRule ^ index.html [L]
-</IfModule>
-
-# Enable GZIP compression
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/json
-</IfModule>
-
-# Cache static assets
-<IfModule mod_headers.c>
-  <FilesMatch "\.(?:jpe?g|gif|png|svg|woff2?)$">
-    Header set Cache-Control "max-age=31536000"
-  </FilesMatch>
-  <FilesMatch "\.(?:css|js)$">
-    Header set Cache-Control "max-age=2592000"
-  </FilesMatch>
 </IfModule>
