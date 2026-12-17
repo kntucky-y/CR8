@@ -25,9 +25,11 @@ api.interceptors.response.use(
   },
   (error) => {
     if (error.response?.status === 401) {
-      // Unauthorized - redirect to login only if not already there
-      if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login';
+      // Unauthorized - redirect to login only if not already there. The router keeps its route in the
+      // hash, and the reload clears the signed-in state of an expired session.
+      if (!window.location.hash.startsWith('#/login')) {
+        window.location.hash = '#/login';
+        window.location.reload();
       }
     }
     return Promise.reject(error);
