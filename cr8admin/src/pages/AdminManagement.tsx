@@ -6,7 +6,6 @@ import { useTheme } from '../context/ThemeContext';
 interface Admin {
   id: number;
   username: string;
-  password: string;
   is_superadmin: number;
   last_signed_in: string | null;
   last_signed_out: string | null;

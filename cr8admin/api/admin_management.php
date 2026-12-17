@@ -23,7 +23,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 // GET - Fetch all admins
 if ($method === 'GET') {
-    $result = $conn->query("SELECT id, username, password, is_superadmin, last_signed_in, last_signed_out FROM admins ORDER BY is_superadmin DESC, id ASC");
+    $result = $conn->query("SELECT id, username, is_superadmin, last_signed_in, last_signed_out FROM admins ORDER BY is_superadmin DESC, id ASC");
     $admins = [];
     while ($row = $result->fetch_assoc()) {
         $admins[] = $row;
