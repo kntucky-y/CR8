@@ -419,14 +419,20 @@ if ($method === 'POST') {
         }
         
         $file = $_FILES['refund_proof'];
-        $allowed_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-        
-        if (!in_array($file['type'], $allowed_types)) {
-            sendError('Invalid file type. Only JPG, PNG, and GIF are allowed.', 400);
-        }
         
         if ($file['size'] > 5 * 1024 * 1024) {
             sendError('File size too large. Maximum 5MB allowed.', 400);
+        }
+        
+        // Read the type from the file's contents and take the extension from this list. The browser's
+        // file type and name can be faked, and keeping the name's extension let a .php file run.
+        // getimagesize is always part of PHP; the @ hides its notice about files too short to read.
+        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif'];
+        $image_info = @getimagesize($file['tmp_name']);
+        $file_extension = $extensions[$image_info['mime'] ?? ''] ?? null;
+        
+        if ($file_extension === null) {
+            sendError('Invalid file type. Only JPG, PNG, and GIF are allowed.', 400);
         }
         
         // Create uploads directory if it doesn't exist
@@ -435,7 +441,6 @@ if ($method === 'POST') {
             mkdir($upload_dir, 0777, true);
         }
         
-        $file_extension = pathinfo($file['name'], PATHINFO_EXTENSION);
         $new_filename = 'refund_' . $order_id . '_' . time() . '.' . $file_extension;
         $upload_path = $upload_dir . $new_filename;
         
