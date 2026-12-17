@@ -88,6 +88,7 @@ if ($method === 'GET' && isset($_GET['id'])) {
     $stmt->execute();
     $customer = $stmt->get_result()->fetch_assoc();
     $stmt->close();
+    unset($customer['password'], $customer['reset_token'], $customer['token_expiry']);
 
     // Get customer addresses
     $addresses_query = "SELECT * FROM addresses WHERE user_id = ?";
