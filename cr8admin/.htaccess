@@ -1,6 +1,15 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Block the config file, dotfiles and directory listings. Keep these above the API rule below,
+  # which stops rewriting for /api/. Avoid `Options` and `Require` in this file: on a host that does
+  # not allow them, one such line turns every request into a 500.
+  RewriteRule ^api/config\.php(?:/|$) - [F,L,NC]
+  RewriteRule (?:^|/)\.(?!well-known(?:/|$)) - [F,L]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html !-f
+  RewriteRule . - [F,L]
   
   # Don't rewrite API requests
   RewriteCond %{REQUEST_URI} ^/api/ [OR]
