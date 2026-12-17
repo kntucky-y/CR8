@@ -35,8 +35,14 @@ function getDbConnection() {
         exit();
     }
 
-    $conn = new mysqli(...$credentials);
-    if ($conn->connect_error) {
+    // PHP 8.1+ throws on a failed connection; uncaught, the trace can leak the credentials.
+    try {
+        $conn = new mysqli(...$credentials);
+    } catch (mysqli_sql_exception $e) {
+        $conn = null;
+    }
+
+    if ($conn === null || $conn->connect_error) {
         http_response_code(500);
         echo json_encode(['error' => 'Database connection failed']);
         exit();
