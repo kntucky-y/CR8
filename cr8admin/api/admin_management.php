@@ -56,11 +56,18 @@ if ($method === 'POST' && isset($_GET['action']) && $_GET['action'] === 'add') {
     }
     $stmt->close();
 
-    // Insert new admin
-    $stmt = $conn->prepare("INSERT INTO admins (username, password, is_superadmin) VALUES (?, ?, 0)");
-    $stmt->bind_param("ss", $new_username, $new_password);
-    $success = $stmt->execute();
-    $stmt->close();
+    // Insert new admin. Strict mode makes MySQL reject a hash that does not fit the column instead of
+    // cutting it short, which would create an admin who can never log in.
+    $password_hash = password_hash($new_password, PASSWORD_DEFAULT);
+    try {
+        $conn->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
+        $stmt = $conn->prepare("INSERT INTO admins (username, password, is_superadmin) VALUES (?, ?, 0)");
+        $stmt->bind_param("ss", $new_username, $password_hash);
+        $success = $stmt->execute();
+        $stmt->close();
+    } catch (mysqli_sql_exception $e) {
+        $success = false;
+    }
     $conn->close();
 
     if ($success) {
