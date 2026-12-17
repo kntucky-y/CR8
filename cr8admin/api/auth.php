@@ -29,6 +29,25 @@ if ($method === 'POST' && !isset($_GET['action'])) {
     $password_matches = $is_hashed ? password_verify($password, $stored) : hash_equals($stored, $password);
 
     if ($admin && $password_matches) {
+        // Replace plain text or an outdated hash. Strict mode makes MySQL reject a hash that does not fit
+        // the column instead of cutting it short, which would lock the admin out. If saving fails, the
+        // old value still works, so the login goes on.
+        if (password_needs_rehash($stored, PASSWORD_DEFAULT)) {
+            $new_hash = password_hash($password, PASSWORD_DEFAULT);
+            try {
+                $conn->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
+                $hash_stmt = $conn->prepare("UPDATE admins SET password = ? WHERE id = ?");
+                $hash_stmt->bind_param("si", $new_hash, $admin['id']);
+                $hash_saved = $hash_stmt->execute();
+                $hash_stmt->close();
+            } catch (mysqli_sql_exception $e) {
+                $hash_saved = false;
+            }
+            if (!$hash_saved) {
+                error_log('Could not save the password hash for admin ' . $admin['id'] . '. Is admins.password VARCHAR(255)?');
+            }
+        }
+
         // Update last_signed_in
         $update_stmt = $conn->prepare("UPDATE admins SET last_signed_in = NOW() WHERE id = ?");
         $update_stmt->bind_param("i", $admin['id']);
