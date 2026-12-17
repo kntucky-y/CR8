@@ -420,6 +420,15 @@ if ($method === 'POST') {
         
         $file = $_FILES['refund_proof'];
         
+        // The server's own upload limit can be lower than the 5MB checked below.
+        if ($file['error'] === UPLOAD_ERR_INI_SIZE || $file['error'] === UPLOAD_ERR_FORM_SIZE) {
+            sendError('File size too large.', 400);
+        }
+        
+        if ($file['error'] !== UPLOAD_ERR_OK) {
+            sendError('Failed to upload file', 400);
+        }
+        
         if ($file['size'] > 5 * 1024 * 1024) {
             sendError('File size too large. Maximum 5MB allowed.', 400);
         }
