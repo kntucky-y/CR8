@@ -447,7 +447,7 @@ if ($method === 'POST') {
         // Create uploads directory if it doesn't exist
         $upload_dir = '../uploads/refunds/';
         if (!file_exists($upload_dir)) {
-            mkdir($upload_dir, 0777, true);
+            mkdir($upload_dir, 0755, true);
         }
         
         $new_filename = 'refund_' . $order_id . '_' . bin2hex(random_bytes(8)) . '.' . $file_extension;
