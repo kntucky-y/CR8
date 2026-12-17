@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once 'image_upload.php';
 
 header('Access-Control-Allow-Credentials: true');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -67,7 +68,11 @@ switch ($action) {
             if (!is_dir($target_dir)) { 
                 mkdir($target_dir, 0755, true); 
             }
-            $proof_filename = time() . '_' . basename($_FILES["proof"]["name"]);
+            $proof_filename = newImageName($_FILES["proof"]["tmp_name"]);
+            if ($proof_filename === null) {
+                echo json_encode(['success' => false, 'message' => 'Proof of payment must be a JPG, PNG or GIF image']);
+                exit;
+            }
             $target_file = $target_dir . $proof_filename;
             
             if (!move_uploaded_file($_FILES["proof"]["tmp_name"], $target_file)) {
@@ -173,7 +178,12 @@ switch ($action) {
             if (!is_dir($target_dir)) { 
                 mkdir($target_dir, 0755, true); 
             }
-            $proof_filename = time() . '_delivery_' . basename($_FILES["proof_delivery"]["name"]);
+            $image_name = newImageName($_FILES["proof_delivery"]["tmp_name"]);
+            if ($image_name === null) {
+                echo json_encode(['success' => false, 'message' => 'Proof of delivery must be a JPG, PNG or GIF image']);
+                exit;
+            }
+            $proof_filename = 'delivery_' . $image_name;
             $target_file = $target_dir . $proof_filename;
             
             if (move_uploaded_file($_FILES["proof_delivery"]["tmp_name"], $target_file)) {
