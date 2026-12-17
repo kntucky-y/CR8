@@ -21,15 +21,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit();
 }
 
-// Database configuration
-define('DB_HOST', 'localhost');
-define('DB_USER', 's24102191_cr8db');
-define('DB_PASS', 'cr8db!!!');
-define('DB_NAME', 's24102191_cr8db');
-
 function getDbConnection() {
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
-    if ($conn->connect_error) {
+    $credentials = [
+        getenv('CR8_DB_HOST'),
+        getenv('CR8_DB_USER'),
+        getenv('CR8_DB_PASSWORD'),
+        getenv('CR8_DB_NAME')
+    ];
+
+    if (in_array(false, $credentials, true) || in_array('', $credentials, true)) {
+        http_response_code(500);
+        echo json_encode(['error' => 'Database configuration is missing']);
+        exit();
+    }
+
+    // PHP 8.1+ throws on a failed connection; uncaught, the trace can leak the credentials.
+    try {
+        $conn = new mysqli(...$credentials);
+    } catch (mysqli_sql_exception $e) {
+        $conn = null;
+    }
+
+    if ($conn === null || $conn->connect_error) {
         http_response_code(500);
         echo json_encode(['error' => 'Database connection failed']);
         exit();
