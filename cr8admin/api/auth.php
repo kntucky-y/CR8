@@ -21,7 +21,14 @@ if ($method === 'POST' && !isset($_GET['action'])) {
     $result = $stmt->get_result();
     $admin = $result->fetch_assoc();
 
-    if ($admin && $password === $admin['password']) {
+    // Rows saved before hashing was added hold plain text, so those are compared directly. A hash must
+    // never be compared that way, or a leaked hash would work as a password. Remove the plain-text case
+    // once this returns no rows: SELECT id FROM admins WHERE password NOT LIKE '$2y$%'
+    $stored = $admin['password'] ?? '';
+    $is_hashed = password_get_info($stored)['algoName'] !== 'unknown';
+    $password_matches = $is_hashed ? password_verify($password, $stored) : hash_equals($stored, $password);
+
+    if ($admin && $password_matches) {
         // Update last_signed_in
         $update_stmt = $conn->prepare("UPDATE admins SET last_signed_in = NOW() WHERE id = ?");
         $update_stmt->bind_param("i", $admin['id']);
