@@ -73,7 +73,7 @@ if ($method === 'GET' && !isset($_GET['id'])) {
     sendResponse(['applications' => $applications]);
 }
 
-// GET - Fetch single application and mark as read
+// GET - Fetch single application
 if ($method === 'GET' && isset($_GET['id'])) {
     $app_id = (int)$_GET['id'];
     
@@ -83,15 +83,6 @@ if ($method === 'GET' && isset($_GET['id'])) {
     $application = $stmt->get_result()->fetch_assoc();
     $stmt->close();
 
-    // Mark as read if unread
-    if ($application && $application['status'] == 'Unread') {
-        $update_stmt = $conn->prepare("UPDATE artist_applications SET status = 'Read' WHERE id = ?");
-        $update_stmt->bind_param("i", $app_id);
-        $update_stmt->execute();
-        $update_stmt->close();
-        $application['status'] = 'Read';
-    }
-
     // Convert submitted_at to ISO 8601 format with timezone
     if ($application && isset($application['submitted_at'])) {
         $date = new DateTime($application['submitted_at'], new DateTimeZone('Asia/Manila'));
@@ -100,6 +91,25 @@ if ($method === 'GET' && isset($_GET['id'])) {
 
     $conn->close();
     sendResponse(['application' => $application]);
+}
+
+// POST - Mark application as read
+if ($method === 'POST' && isset($_GET['action']) && $_GET['action'] === 'mark_read') {
+    $data = json_decode(file_get_contents('php://input'), true);
+    $app_id = (int)$data['application_id'];
+
+    // Only unread ones, so an approved or rejected application keeps its status.
+    $stmt = $conn->prepare("UPDATE artist_applications SET status = 'Read' WHERE id = ? AND status = 'Unread'");
+    $stmt->bind_param("i", $app_id);
+    $success = $stmt->execute();
+    $stmt->close();
+    $conn->close();
+
+    if ($success) {
+        sendResponse(['success' => true]);
+    } else {
+        sendError('Failed to mark application as read', 500);
+    }
 }
 
 // POST - Update application status

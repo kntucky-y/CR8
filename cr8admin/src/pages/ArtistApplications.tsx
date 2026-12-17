@@ -83,7 +83,15 @@ export default function ArtistApplications() {
       console.log('Fetching application details for ID:', id);
       const response = await artistApplicationsAPI.getApplicationDetails(id);
       console.log('Application details response:', response);
-      setSelectedApp(response.data.application);
+      const application = response.data.application;
+      setSelectedApp(application);
+      if (application?.status === 'Unread') {
+        await artistApplicationsAPI.markApplicationRead(id);
+        // Skip this if another application was opened in the meantime
+        setSelectedApp((current: Application | null) =>
+          current === application ? { ...application, status: 'Read' } : current
+        );
+      }
       // Refresh list to update status
       fetchApplications();
     } catch (error: any) {
