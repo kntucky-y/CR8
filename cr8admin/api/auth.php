@@ -2,7 +2,7 @@
 // The storefront sets its own PHPSESSID cookie for every dcism.org subdomain, so this site receives both.
 // PHP uses the first one, and browsers send the longest path first, so this path makes the admin cookie
 // win. Otherwise the new session ID set at login could be ignored and the admin would look signed out.
-session_set_cookie_params(['path' => '/api/']);
+session_set_cookie_params(['path' => '/api/', 'secure' => true, 'httponly' => true]);
 session_start();
 require_once 'config.php';
 
