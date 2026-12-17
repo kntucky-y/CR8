@@ -117,7 +117,7 @@ const Shop = () => {
 
   const handleAddToWishlist = async (productId: number) => {
     if (!user) {
-      window.location.href = '/login'
+      navigate('/login')
       return
     }
     try {
