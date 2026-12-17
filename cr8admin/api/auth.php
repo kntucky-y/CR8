@@ -1,4 +1,8 @@
 <?php
+// The storefront sets its own PHPSESSID cookie for every dcism.org subdomain, so this site receives both.
+// PHP uses the first one, and browsers send the longest path first, so this path makes the admin cookie
+// win. Otherwise the new session ID set at login could be ignored and the admin would look signed out.
+session_set_cookie_params(['path' => '/api/', 'secure' => true, 'httponly' => true]);
 session_start();
 require_once 'config.php';
 
@@ -21,13 +25,41 @@ if ($method === 'POST' && !isset($_GET['action'])) {
     $result = $stmt->get_result();
     $admin = $result->fetch_assoc();
 
-    if ($admin && $password === $admin['password']) {
+    // Rows saved before hashing was added hold plain text, so those are compared directly. A hash must
+    // never be compared that way, or a leaked hash would work as a password. Remove the plain-text case
+    // once this returns no rows: SELECT id FROM admins WHERE password NOT LIKE '$2y$%'
+    $stored = $admin['password'] ?? '';
+    $is_hashed = password_get_info($stored)['algoName'] !== 'unknown';
+    $password_matches = $is_hashed ? password_verify($password, $stored) : hash_equals($stored, $password);
+
+    if ($admin && $password_matches) {
+        // Replace plain text or an outdated hash. Strict mode makes MySQL reject a hash that does not fit
+        // the column instead of cutting it short, which would lock the admin out. If saving fails, the
+        // old value still works, so the login goes on.
+        if (password_needs_rehash($stored, PASSWORD_DEFAULT)) {
+            $new_hash = password_hash($password, PASSWORD_DEFAULT);
+            try {
+                $conn->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES'");
+                $hash_stmt = $conn->prepare("UPDATE admins SET password = ? WHERE id = ?");
+                $hash_stmt->bind_param("si", $new_hash, $admin['id']);
+                $hash_saved = $hash_stmt->execute();
+                $hash_stmt->close();
+            } catch (mysqli_sql_exception $e) {
+                $hash_saved = false;
+            }
+            if (!$hash_saved) {
+                error_log('Could not save the password hash for admin ' . $admin['id'] . '. Is admins.password VARCHAR(255)?');
+            }
+        }
+
         // Update last_signed_in
         $update_stmt = $conn->prepare("UPDATE admins SET last_signed_in = NOW() WHERE id = ?");
         $update_stmt->bind_param("i", $admin['id']);
         $update_stmt->execute();
         $update_stmt->close();
 
+        // A new ID at login stops anyone who planted or saw the old one from using this session.
+        session_regenerate_id(true);
         $_SESSION['admin_logged_in'] = true;
         $_SESSION['admin_id'] = $admin['id'];
         $_SESSION['admin_username'] = $admin['username'];
