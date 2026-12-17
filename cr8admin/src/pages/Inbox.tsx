@@ -65,7 +65,11 @@ export default function Inbox() {
   const viewMessage = async (id: number) => {
     try {
       const response = await inboxAPI.getMessageDetails(id);
-      setSelectedMessage(response.data.message);
+      const message = response.data.message;
+      setSelectedMessage(message);
+      if (message?.status === 'Unread') {
+        await inboxAPI.markMessageRead(id);
+      }
       // Refresh list to update status
       fetchMessages();
     } catch (error) {

@@ -72,6 +72,8 @@ export const artistApplicationsAPI = {
   getApplications: (search?: string, filter?: string) => api.get('/artist_applications.php', { params: { search, filter } }),
   getApplicationDetails: (id: number) =>
     api.get(`/artist_applications.php?id=${id}`),
+  markApplicationRead: (application_id: number) =>
+    api.post('/artist_applications.php?action=mark_read', { application_id }),
   updateStatus: (application_id: number, status: string, rejection_reason?: string) =>
     api.post('/artist_applications.php?action=update_status', {
       application_id,
@@ -86,6 +88,7 @@ export const inboxAPI = {
   getMessages: (search?: string, filter?: string) => api.get('/inbox.php', { params: { search, filter } }),
   getMessageDetails: (id: number) => api.get(`/inbox.php?id=${id}`),
   deleteMessage: (id: number) => api.delete(`/inbox.php?id=${id}`),
+  markMessageRead: (id: number) => api.post('/inbox.php?action=mark_read', { id }),
   archiveMessage: (id: number) => api.post('/inbox.php?action=archive', { id }),
   restoreMessage: (id: number) => api.post('/inbox.php?action=restore', { id }),
 };

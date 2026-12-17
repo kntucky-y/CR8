@@ -64,7 +64,7 @@ if ($method === 'GET' && !isset($_GET['id'])) {
     sendResponse(['messages' => $messages]);
 }
 
-// GET - Fetch single message and mark as read
+// GET - Fetch single message
 if ($method === 'GET' && isset($_GET['id'])) {
     $message_id = (int)$_GET['id'];
     
@@ -74,23 +74,30 @@ if ($method === 'GET' && isset($_GET['id'])) {
     $message = $stmt->get_result()->fetch_assoc();
     $stmt->close();
 
-    // Mark as read if unread
-    if ($message && $message['status'] == 'Unread') {
-        $update_stmt = $conn->prepare("UPDATE messages SET status = 'Read' WHERE id = ?");
-        $update_stmt->bind_param("i", $message_id);
-        $update_stmt->execute();
-        $update_stmt->close();
-        $message['status'] = 'Read';
-    }
-
     $conn->close();
     sendResponse(['message' => $message]);
 }
 
-// POST - Archive message
+// POST - Mark as read, archive or restore message
 if ($method === 'POST') {
     $input = json_decode(file_get_contents('php://input'), true);
     $action = $_GET['action'] ?? '';
+    
+    if ($action === 'mark_read') {
+        $message_id = (int)$input['id'];
+        
+        $stmt = $conn->prepare("UPDATE messages SET status = 'Read' WHERE id = ? AND status = 'Unread'");
+        $stmt->bind_param("i", $message_id);
+        $success = $stmt->execute();
+        $stmt->close();
+        $conn->close();
+
+        if ($success) {
+            sendResponse(['success' => true]);
+        } else {
+            sendError('Failed to mark message as read', 500);
+        }
+    }
     
     if ($action === 'archive') {
         $message_id = (int)$input['id'];
