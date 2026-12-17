@@ -226,23 +226,23 @@ switch ($action) {
         try {
             $mail->SMTPDebug = 0; // Set to 2 for debugging
             $mail->isSMTP();
-            $mail->Host       = getenv('CR8_SMTP_HOST') ?: 'smtp.gmail.com';
+            $mail->Host       = configValue('CR8_SMTP_HOST') ?: 'smtp.gmail.com';
             $mail->SMTPAuth   = true;
-            $mail->Username   = getenv('CR8_SMTP_USERNAME') ?: '';
-            $mail->Password   = getenv('CR8_SMTP_PASSWORD') ?: '';
+            $mail->Username   = configValue('CR8_SMTP_USERNAME');
+            $mail->Password   = configValue('CR8_SMTP_PASSWORD');
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
             $mail->Port       = 587;
 
-            $fromAddress = getenv('CR8_SMTP_FROM') ?: '';
+            $fromAddress = configValue('CR8_SMTP_FROM');
             if ($mail->Username === '' || $mail->Password === '' || $fromAddress === '') {
                 throw new Exception('SMTP configuration is missing');
             }
 
-            $mail->setFrom($fromAddress, getenv('CR8_SMTP_FROM_NAME') ?: 'CR8');
+            $mail->setFrom($fromAddress, configValue('CR8_SMTP_FROM_NAME') ?: 'CR8');
             $mail->addAddress($email);
             $mail->isHTML(true);
             $mail->Subject = 'Password Reset Request for CR8 Shop';
-            $appUrl = rtrim(getenv('CR8_APP_URL') ?: '', '/');
+            $appUrl = rtrim(configValue('CR8_APP_URL'), '/');
             if ($appUrl === '') {
                 throw new Exception('CR8_APP_URL is not configured');
             }
