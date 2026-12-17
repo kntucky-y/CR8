@@ -86,6 +86,7 @@ export const inboxAPI = {
   getMessages: (search?: string, filter?: string) => api.get('/inbox.php', { params: { search, filter } }),
   getMessageDetails: (id: number) => api.get(`/inbox.php?id=${id}`),
   deleteMessage: (id: number) => api.delete(`/inbox.php?id=${id}`),
+  markMessageRead: (id: number) => api.post('/inbox.php?action=mark_read', { id }),
   archiveMessage: (id: number) => api.post('/inbox.php?action=archive', { id }),
   restoreMessage: (id: number) => api.post('/inbox.php?action=restore', { id }),
 };
