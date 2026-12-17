@@ -1,5 +1,6 @@
 <?php
 require_once 'config.php';
+require_once 'image_upload.php';
 
 header('Content-Type: application/json');
 header('Access-Control-Allow-Credentials: true');
@@ -70,24 +71,16 @@ if (isset($_FILES['image'])) {
 
 if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
     error_log("File received: " . $_FILES['image']['name'] . ", size: " . $_FILES['image']['size']);
-    $filename = time() . '_' . basename($_FILES["image"]["name"]);
+    $filename = newImageName($_FILES["image"]["tmp_name"]);
+    if ($filename === null) {
+        echo json_encode(['success' => false, 'message' => 'Image must be a JPG, PNG or GIF']);
+        exit();
+    }
     $target_file = $target_dir . $filename;
     error_log("Target file: $target_file");
     
-    $check = getimagesize($_FILES["image"]["tmp_name"]);
-    if ($check === false) {
-        echo json_encode(['success' => false, 'message' => 'File is not an image']);
-        exit();
-    }
-    
     if ($_FILES["image"]["size"] > 5000000) {
         echo json_encode(['success' => false, 'message' => 'File is too large (Max 5MB)']);
-        exit();
-    }
-    
-    $ext = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif'])) {
-        echo json_encode(['success' => false, 'message' => 'Invalid file type']);
         exit();
     }
     
@@ -185,17 +178,13 @@ if ($stmt->execute()) {
                 $file_key = "variant_image_" . $index;
                 
                 if (isset($_FILES[$file_key]) && $_FILES[$file_key]['error'] === UPLOAD_ERR_OK) {
-                    $filename = $product_id . '_variant_' . $index . '_' . time() . '_' . basename($_FILES[$file_key]["name"]);
-                    $target_file = $target_dir . $filename;
-                    
-                    $check = getimagesize($_FILES[$file_key]["tmp_name"]);
-                    if ($check !== false && $_FILES[$file_key]["size"] <= 5000000) {
-                        $ext = strtolower(pathinfo($target_file, PATHINFO_EXTENSION));
-                        if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif'])) {
-                            if (move_uploaded_file($_FILES[$file_key]["tmp_name"], $target_file)) {
-                                $variant_image_path = "cr8images/" . $filename;
-                                error_log("Variant image uploaded: $variant_image_path");
-                            }
+                    // $index comes from the client's JSON, so it stays out of the file name too.
+                    $image_name = newImageName($_FILES[$file_key]["tmp_name"]);
+                    if ($image_name !== null && $_FILES[$file_key]["size"] <= 5000000) {
+                        $filename = $product_id . '_variant_' . $image_name;
+                        if (move_uploaded_file($_FILES[$file_key]["tmp_name"], $target_dir . $filename)) {
+                            $variant_image_path = "cr8images/" . $filename;
+                            error_log("Variant image uploaded: $variant_image_path");
                         }
                     }
                 }
