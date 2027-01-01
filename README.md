@@ -77,7 +77,9 @@ cr8admin/         admin dashboard app
 
 ## License
 
-All rights reserved. This project is not licensed for copying, redistribution, or derivative use.
+CR8 is not open source. You may read the code and run an unmodified copy to evaluate it. Any
+other use needs written permission from Kent Jester Gatchalian. See [LICENSE](LICENSE). Artists'
+names, artwork and product photos belong to their owners.
 
 <br />
 
